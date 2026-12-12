@@ -1,0 +1,31 @@
+#pragma once
+#include <utility>
+#include <vector>
+
+#include "vcd.hpp"
+
+namespace wf {
+
+struct Interval {
+    uint64_t start;  // inclusive
+    uint64_t end;    // exclusive
+};
+
+// Value of a signal at time t. Returns false if t is before the first change.
+// O(log n) using binary search over the sorted change times.
+bool valueAt(const Signal& s, uint64_t t, uint64_t& value, bool& unknown);
+
+// Index range [first, last) of changes with t0 <= time <= t1. O(log n).
+std::pair<size_t, size_t> changesInRange(const Signal& s, uint64_t t0, uint64_t t1);
+
+// Number of 0 -> 1 transitions of a 1-bit signal. O(n).
+uint64_t countRisingEdges(const Signal& s);
+
+// Time intervals during which (a == va) AND (b == vb). Single merge pass, O(n + m).
+std::vector<Interval> whenBoth(const Signal& a, uint64_t va, const Signal& b, uint64_t vb,
+                               uint64_t endTime);
+
+// Rising-edge count for every signal, computed on `threads` worker threads.
+std::vector<uint64_t> countRisingEdgesAll(const Database& db, unsigned threads);
+
+}  // namespace wf
